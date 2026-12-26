@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulário da semana</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#191919;color:#eadfd3;font:14px Georgia,serif}
+header{text-align:center}
+.enfeite{color:#c98a5e;letter-spacing:8px}
+h1{font-size:18px;font-weight:400;margin:6px 0}
+h2{font-size:14px;font-weight:400;color:#c98a5e;border-bottom:1px solid #4a3a30;padding-bottom:4px;margin:16px 0 6px}
+button,input{font:inherit;color:inherit;background:transparent;border:1px solid #4a3a30;border-radius:8px}
+button{cursor:pointer;padding:5px 9px}
+.linha{display:flex;gap:5px;margin:5px 0}
+.palavra{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
+.palavra small{display:block;color:#b59c89;font-style:italic}
+input{flex:1;min-width:0;padding:5px 7px}
+footer{display:flex;justify-content:center;margin-top:14px}
+.item{border-bottom:1px solid #2e2825;padding:6px 0}
+.ok{color:#9fce8f;font-size:20px;width:20px;align-self:center}
+.aviso{font-size:12px;color:#e0a580;margin:2px 0}
+select{font:inherit;color:inherit;background:#191919;border:1px solid #4a3a30;border-radius:8px}
+.novo{flex-wrap:wrap}.novo input{flex:1 1 90px}
+.seta{border:0;padding:0 4px;width:24px;color:#d99a2b;flex:none}
+</style>
+</head>
+<body>
+<header>
+<div class="enfeite">☾✧☕✧☽</div>
+<h1>Vocabulário da semana</h1>
+<button id="ant" aria-label="Semana anterior">‹</button>
+<span id="data"></span>
+<button id="prox" aria-label="Próxima semana">›</button>
+</header>
+<main id="listas"></main>
+<p style="font-size:11px;color:#b59c89;text-align:center">✓ = gramática sem erros apontados pelo LanguageTool, que recebe a frase.</p>
+<script>
+const $=id=>document.getElementById(id),KEY='vocabulario-v2';
+const LINGUAS=[['Français','fr'],['English','en-US']];
+const TEMAS=['Flores','Música','Livros','Cinema','Anime e Japão','Tecnologia','Pintura','Desenho','Instrumentos','Galeria','Noite e lanternas','Estrelas'];
+const FR=[
+"le pétale=pétala;la tige=caule;s’épanouir=desabrochar;le bourgeon=botão de flor;faner=murchar;arroser=regar;la graine=semente;pousser=crescer;le parfum=perfume;cueillir=colher;la racine=raiz;fleuri=florido;le jardinage=jardinagem;la rosée=orvalho;le bouquet=buquê;planter=plantar;la saison=estação;le verger=pomar;éclore=brotar;la pelouse=gramado",
+"la chanson=canção;les paroles=letra da música;la mélodie=melodia;fredonner=cantarolar;la scène=palco;le refrain=refrão;écouter=escutar;la voix=voz;le rythme=ritmo;la tournée=turnê;enregistrer=gravar;le tube=sucesso;la foule=multidão;applaudir=aplaudir;émouvant=comovente;le couplet=estrofe;la sortie=lançamento;la reprise=versão cover;envoûtant=envolvente;composer=compor",
+"le roman=romance;l’auteur=autor;le chapitre=capítulo;feuilleter=folhear;la bibliothèque=biblioteca;le récit=relato;le personnage=personagem;l’intrigue=enredo;la couverture=capa;emprunter=pegar emprestado;la librairie=livraria;le dénouement=desfecho;relire=reler;passionnant=empolgante;le marque-page=marcador;la maison d’édition=editora;l’héroïne=heroína;le conte=conto;raconter=contar;la poésie=poesia",
+"le tournage=filmagem;le réalisateur=diretor;la bande-annonce=trailer;le scénario=roteiro;l’écran=tela;jouer un rôle=interpretar um papel;la séance=sessão;le dénouement=desfecho;doublé=dublado;les sous-titres=legendas;le décor=cenário;bouleversant=impactante;l’acteur=ator;le court métrage=curta-metragem;tourner=filmar;la vedette=estrela;le chef-d’œuvre=obra-prima;ennuyeux=entediante;le guichet=bilheteria;le métrage=metragem",
+"le dessin animé=animação;le héros=herói;la quête=busca;le pouvoir=poder;l’amitié=amizade;le cerisier=cerejeira;le combat=luta;protéger=proteger;le rêve=sonho;le courage=coragem;la lanterne=lanterna;le sanctuaire=santuário;s’entraîner=treinar;l’épée=espada;la promesse=promessa;le voyage=viagem;le destin=destino;vaincre=vencer;la saison=temporada;attachant=cativante",
+"le logiciel=software;le réseau=rede;télécharger=baixar;la mise à jour=atualização;le mot de passe=senha;la donnée=dado;sauvegarder=fazer backup;le serveur=servidor;la faille=falha de segurança;chiffrer=criptografar;le pirate=hacker;l’écran=tela;brancher=conectar;la puce=chip;l’appli=aplicativo;dépanner=consertar;le clavier=teclado;coder=programar;la panne=pane;le pare-feu=firewall",
+"la toile=tela;le pinceau=pincel;la peinture=tinta;le chevalet=cavalete;mélanger=misturar;la nuance=tom;l’aquarelle=aquarela;le paysage=paisagem;la lumière=luz;l’ombre=sombra;peindre=pintar;la palette=paleta;le portrait=retrato;l’arrière-plan=fundo;la touche=pincelada;éclatant=vibrante;le cadre=moldura;l’atelier=ateliê;la couche=camada;s’inspirer=inspirar-se",
+"le crayon=lápis;le croquis=esboço;la gomme=borracha;le trait=traço;dessiner=desenhar;le carnet=caderno;estomper=esfumar;la courbe=curva;le contour=contorno;l’encre=nanquim;gribouiller=rabiscar;la règle=régua;la perspective=perspectiva;la feuille=folha;ombrer=sombrear;le feutre=canetinha;la bande dessinée=quadrinhos;le visage=rosto;effacer=apagar;habile=habilidoso",
+"le violon=violino;la flûte=flauta;la batterie=bateria;la corde=corda;accorder=afinar;la partition=partitura;le chef d’orchestre=maestro;répéter=ensaiar;le clavier=teclado;la touche=tecla;souffler=soprar;gratter=dedilhar;l’archet=arco;la fanfare=fanfarra;doué=talentoso;le solfège=solfejo;l’accord=acorde;la mesure=compasso;le morceau=peça;interpréter=interpretar",
+"l’œuvre=obra;l’exposition=exposição;le musée=museu;la sculpture=escultura;le tableau=quadro;exposer=expor;le vernissage=abertura;le mouvement=movimento artístico;la toile=tela;le mécène=patrono;contempler=contemplar;le guide=guia;la fresque=afresco;l’époque=época;le marbre=mármore;façonner=moldar;la collection=acervo;saisissant=marcante;le spectateur=espectador;l’estampe=gravura",
+"la bougie=vela;la lueur=brilho;le crépuscule=crepúsculo;l’aube=amanhecer;allumer=acender;éteindre=apagar;flotter=flutuar;la brume=névoa;le souhait=desejo;la veillée=serão;paisible=sereno;la flamme=chama;le reflet=reflexo;la nuit blanche=noite em claro;s’endormir=adormecer;le clair de lune=luar;briller=brilhar;le hibou=coruja;le silence=silêncio;rêver=sonhar",
+"l’étoile=estrela;le ciel=céu;la comète=cometa;la Voie lactée=Via Láctea;l’horizon=horizonte;observer=observar;scintiller=cintilar;la planète=planeta;l’univers=universo;le vœu=pedido;la galaxie=galáxia;l’éclipse=eclipse;lointain=distante;le télescope=telescópio;l’étoile filante=estrela cadente;s’émerveiller=maravilhar-se;la constellation=constelação;la lune=lua;l’espace=espaço;rayonner=irradiar"];
+const EN=[
+"petal=pétala;stem=caule;to bloom=florescer;bud=botão de flor;to wither=murchar;to water=regar;seed=semente;to thrive=prosperar;scent=perfume;to pick=colher;root=raiz;blossom=florada;gardening=jardinagem;dew=orvalho;bouquet=buquê;to sprout=brotar;season=estação;meadow=campina;to nurture=cultivar;lush=viçoso",
+"lyrics=letra;melody=melodia;to hum=cantarolar;stage=palco;chorus=refrão;rhythm=ritmo;tour=turnê;to record=gravar;hit=sucesso;crowd=multidão;to cheer=vibrar;moving=comovente;verse=estrofe;release=lançamento;catchy=chiclete;to compose=compor;tune=canção;beat=batida;to perform=se apresentar;playlist=lista de músicas",
+"novel=romance;author=autor;chapter=capítulo;to browse=folhear;library=biblioteca;tale=conto;character=personagem;plot=enredo;cover=capa;to borrow=pegar emprestado;bookstore=livraria;ending=final;to reread=reler;gripping=envolvente;bookmark=marcador;publisher=editora;heroine=heroína;poetry=poesia;to narrate=narrar;page-turner=livro viciante",
+"footage=filmagem;director=diretor;trailer=trailer;script=roteiro;screen=tela;to star=estrelar;screening=sessão;twist=reviravolta;dubbed=dublado;subtitles=legendas;setting=cenário;stunning=deslumbrante;cast=elenco;short film=curta;to shoot=filmar;blockbuster=sucesso de bilheteria;masterpiece=obra-prima;dull=sem graça;box office=bilheteria;scene=cena",
+"animation=animação;hero=herói;quest=missão;power=poder;friendship=amizade;cherry tree=cerejeira;battle=batalha;to protect=proteger;dream=sonho;courage=coragem;lantern=lanterna;shrine=santuário;to train=treinar;sword=espada;promise=promessa;journey=jornada;fate=destino;to overcome=superar;episode=episódio;heartwarming=comovente",
+"software=programa;network=rede;to download=baixar;update=atualização;password=senha;data=dados;to back up=fazer cópia;server=servidor;breach=violação;to encrypt=criptografar;hacker=invasor;device=aparelho;to plug in=conectar;chip=chip;app=aplicativo;to troubleshoot=solucionar;keyboard=teclado;to code=programar;bug=erro;firewall=firewall",
+"canvas=tela;brush=pincel;paint=tinta;easel=cavalete;to blend=misturar;shade=tom;watercolor=aquarela;landscape=paisagem;light=luz;shadow=sombra;to paint=pintar;palette=paleta;portrait=retrato;background=fundo;brushstroke=pincelada;vivid=vibrante;frame=moldura;studio=ateliê;layer=camada;to inspire=inspirar",
+"pencil=lápis;sketch=esboço;eraser=borracha;line=traço;to draw=desenhar;sketchbook=caderno de desenho;to smudge=esfumar;curve=curva;outline=contorno;ink=tinta nanquim;to doodle=rabiscar;ruler=régua;perspective=perspectiva;sheet=folha;to shade=sombrear;marker=canetinha;comic=quadrinho;face=rosto;to erase=apagar;skillful=habilidoso",
+"violin=violino;flute=flauta;drums=bateria;string=corda;to tune=afinar;sheet music=partitura;conductor=maestro;to rehearse=ensaiar;keyboard=teclado;key=tecla;to blow=soprar;to strum=dedilhar;bow=arco;band=banda;gifted=talentoso;chord=acorde;bar=compasso;piece=peça;to practice=praticar;duet=dueto",
+"artwork=obra;exhibition=exposição;museum=museu;sculpture=escultura;painting=quadro;to display=expor;opening=abertura;movement=movimento;canvas=tela;patron=patrono;to gaze=contemplar;guide=guia;mural=mural;era=época;marble=mármore;to carve=esculpir;collection=acervo;striking=marcante;viewer=espectador;print=gravura",
+"candle=vela;glow=brilho;dusk=crepúsculo;dawn=amanhecer;to light=acender;to blow out=apagar;to float=flutuar;mist=névoa;wish=desejo;eve=véspera;peaceful=sereno;flame=chama;reflection=reflexo;to stay up=ficar acordado;to fall asleep=adormecer;moonlight=luar;to shine=brilhar;owl=coruja;stillness=quietude;to daydream=devanear",
+"star=estrela;sky=céu;comet=cometa;Milky Way=Via Láctea;horizon=horizonte;to gaze=observar;to twinkle=cintilar;planet=planeta;universe=universo;to wish=fazer um pedido;galaxy=galáxia;eclipse=eclipse;distant=distante;telescope=telescópio;shooting star=estrela cadente;to marvel=maravilhar-se;constellation=constelação;moon=lua;space=espaço;to glow=reluzir"];
+let db={},off=0;
+try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+function segunda(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);return d}
+function el(tag,props,pai){const e=Object.assign(document.createElement(tag),props);pai.append(e);return e}
+const limpa=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function usa(frase,palavra){
+const nucleo=limpa(palavra).replace(/^(to |le |la |les |l[’']|s[’'])/,'').split(' ')[0];
+return limpa(frase).includes(nucleo.slice(0,Math.max(3,nucleo.length-2)));
+}
+async function verificar(reg,palavra,lang){
+const frase=reg.s.trim();reg.ok=false;
+if(frase.split(/\s+/).length<3)reg.msg='Escreva uma frase com pelo menos 3 palavras.';
+else if(!usa(frase,palavra))reg.msg='Use a palavra “'+palavra+'” na frase.';
+else try{
+const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text:frase,language:lang})});
+if(!r.ok)throw r.status;
+const erro=(await r.json()).matches[0];
+if(reg.s.trim()!==frase)return;
+reg.ok=!erro;
+reg.msg=erro?erro.message+(erro.replacements[0]?' → '+erro.replacements[0].value:''):'';
+}catch(e){reg.msg=e===429?'Muitas verificações seguidas. Espere um minuto e tente de novo.':typeof e==='number'?'O LanguageTool recusou o pedido (erro '+e+').':'Não consegui conectar ao LanguageTool. Confira a internet ou o bloqueador de anúncios.'}
+salvar();desenhar();
+}
+const abertas=new Set();
+function desenhar(){
+const d=segunda(),k=d.toISOString().slice(0,10),mes=d.getMonth(),n=Math.floor((d.getDate()-1)/7);
+const sem=db[k]||(db[k]={frases:{},extras:[]});
+$('data').textContent=TEMAS[mes]+', semana de '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const main=$('listas');main.innerHTML='';
+LINGUAS.forEach(([nome,lang],i)=>{
+el('h2',{textContent:'✧ '+nome},main);
+const todas=(i?EN:FR)[mes].split(';').map(p=>p.split('='));
+const inicio=(n*5)%20;
+[...todas.slice(inicio,inicio+5),...sem.extras.filter(x=>x[0]===i).map(x=>[x[1],x[2],x])].forEach(([palavra,trad,extra])=>{
+const reg=sem.frases[i+'|'+palavra]||(sem.frases[i+'|'+palavra]={s:'',ok:false,msg:''});
+const item=el('div',{className:'item'},main),l1=el('div',{className:'linha'},item);
+const id=k+'|'+i+'|'+palavra,seta=el('button',{className:'seta',ariaLabel:'Mostrar frase de '+palavra},l1);
+const b=el('button',{className:'palavra',textContent:palavra},l1);
+b.onclick=()=>{const s=b.querySelector('small');if(s)s.remove();else el('small',{textContent:trad||'sem tradução'},b)};
+if(window.speechSynthesis)el('button',{textContent:'🔊',ariaLabel:'Ouvir '+palavra,onclick:()=>{const u=new SpeechSynthesisUtterance(palavra);u.lang=lang;speechSynthesis.cancel();speechSynthesis.speak(u)}},l1);
+if(extra)el('button',{textContent:'×',ariaLabel:'Apagar '+palavra,onclick:()=>{sem.extras.splice(sem.extras.indexOf(extra),1);salvar();desenhar()}},l1);
+const l2=el('div',{className:'linha'},item);
+const campo=el('input',{value:reg.s,placeholder:'Sua frase…',ariaLabel:'Frase com '+palavra},l2);
+const visto=el('span',{className:'ok',textContent:reg.ok?'✓':''},l2);
+campo.oninput=()=>{reg.s=campo.value;reg.ok=false;visto.textContent='';salvar()};
+campo.onkeydown=e=>{if(e.key==='Enter')verificar(reg,palavra,lang)};
+el('button',{textContent:'Verificar',onclick:()=>verificar(reg,palavra,lang)},l2);
+const aviso=el('p',{className:'aviso',textContent:reg.msg},item);
+const marca=()=>{const a=abertas.has(id);seta.textContent=a?'▼':'▶';seta.ariaExpanded=String(a);l2.style.display=a?'':'none';aviso.hidden=!a||!reg.msg};
+seta.onclick=()=>{abertas.has(id)?abertas.delete(id):abertas.add(id);marca();if(abertas.has(id))campo.focus()};
+marca();
+});
+});
+}
+$('ant').onclick=()=>{off--;desenhar()};
+$('prox').onclick=()=>{off++;desenhar()};
+const novo=el('div',{className:'linha novo'},document.body);
+const lingua=el('select',{ariaLabel:'Idioma'},novo);
+LINGUAS.forEach(([nome],i)=>el('option',{value:i,textContent:nome},lingua));
+const np=el('input',{placeholder:'Palavra que encontrei',ariaLabel:'Nova palavra'},novo),nt=el('input',{placeholder:'Tradução',ariaLabel:'Tradução'},novo);
+el('button',{textContent:'+ Adicionar',onclick:()=>{const p=np.value.trim();if(!p)return;db[segunda().toISOString().slice(0,10)].extras.push([+lingua.value,p,nt.value.trim()]);np.value=nt.value='';salvar();desenhar()}},novo);
+desenhar();
+</script>
+</body>
+</html>
